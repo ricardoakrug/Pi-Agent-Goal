@@ -2,13 +2,13 @@
 
 Pi Agent Goal adds persistent `/goal` workflows to Pi. Use it to set a long-running objective, import context from docs, track progress, keep state aligned with branch history, and start agent work only when you ask for it.
 
-Repository: [`KristjanPikhof/Pi-Agent-Goal`](https://github.com/KristjanPikhof/Pi-Agent-Goal)
+Repository: [`ricardoakrug/Pi-Agent-Goal`](https://github.com/ricardoakrug/Pi-Agent-Goal), forked from [`KristjanPikhof/Pi-Agent-Goal`](https://github.com/KristjanPikhof/Pi-Agent-Goal)
 
 ## Compatibility
 
-Release `2026.7.18` requires Node.js `>=22.19.0`.
+Release `2026.9.9` requires Node.js `>=22.19.0`.
 
-The package supports `@earendil-works/pi-coding-agent` `>=0.80.5 <0.81.0` and `@earendil-works/pi-tui` `>=0.79.3 <0.81.0`. Development uses both packages at `^0.80.10`. Release validation runs package smoke checks against the minimum peer versions and the 0.80.10 development baseline. The coding-agent floor is required because continuation scheduling uses `agent_settled`.
+The package supports `@earendil-works/pi-coding-agent` and `@earendil-works/pi-tui` `>=0.85.0 <0.86.0`. Development uses both packages at `^0.85.1`. Release validation runs package smoke checks against the 0.85.0 minimum peer versions and the 0.85.1 development baseline. The coding-agent floor keeps the extension on the current patched Pi SDK line and includes the `agent_settled` lifecycle used by continuation scheduling.
 
 Published package contents must include `extensions`, `src`, `README.md`, `docs`, and `LICENSE`. Keep docs links relative so they work from both GitHub and npm tarballs.
 

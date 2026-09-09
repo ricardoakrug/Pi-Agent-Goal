@@ -1,0 +1,98 @@
+{
+	"hooks": {
+		"PostToolUse": [
+			{
+				"matcher": "*",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "node ~/.claude/skills/krug-flow/hooks/krug-heartbeat.ts"
+					}
+				]
+			}
+		],
+		"UserPromptSubmit": [
+			{
+				"matcher": "*",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "node ~/.claude/skills/krug-flow/hooks/krug-heartbeat.ts --event prompt"
+					}
+				]
+			}
+		],
+		"Stop": [
+			{
+				"matcher": "*",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "node ~/.claude/skills/krug-flow/hooks/krug-heartbeat.ts --event stop"
+					}
+				]
+			}
+		],
+		"Notification": [
+			{
+				"matcher": "*",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "node ~/.claude/skills/krug-flow/hooks/krug-heartbeat.ts --event notification"
+					}
+				]
+			}
+		],
+		"PreToolUse": [
+			{
+				"matcher": "AskUserQuestion|Task",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "node ~/.claude/skills/krug-flow/hooks/krug-heartbeat.ts --event pre-tool"
+					}
+				]
+			},
+			{
+				"matcher": "Task|Edit|Write|MultiEdit|NotebookEdit",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "node ~/.claude/skills/krug-flow/hooks/subagent-gate.ts"
+					}
+				]
+			}
+		],
+		"SubagentStop": [
+			{
+				"matcher": "*",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "node ~/.claude/skills/krug-flow/hooks/krug-heartbeat.ts --event subagent-stop"
+					},
+					{
+						"type": "command",
+						"command": "node ~/.claude/skills/krug-flow/hooks/subagent-gate.ts"
+					}
+				]
+			}
+		],
+		"SessionStart": [
+			{
+				"matcher": "*",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "node ~/.claude/skills/krug-flow/hooks/krug-doctor-resync.ts"
+					},
+					{
+						"type": "command",
+						"command": "node ~/.claude/skills/krug-flow/hooks/subagent-gate.ts"
+					}
+				]
+			}
+		]
+	}
+}

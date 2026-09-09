@@ -29,3 +29,5 @@ pnpm-debug.log*
 .DS_Store
 .idea/
 .vscode/
+# krug-flow: evidence/ proof bundles are transient (gitignored)
+changes/**/evidence/

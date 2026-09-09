@@ -12,12 +12,12 @@ Status key:
 
 | Criterion                                                                 | Status                                                        |
 | ------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| Release version is `2026.7.18`.                                           | Automated by package metadata and docs review                 |
+| Release version is `2026.9.9`.                                            | Automated by package metadata and docs review                 |
 | Runtime requires Node.js `>=22.19.0`.                                     | Automated by package metadata and docs review                 |
-| Coding-agent peer range is `>=0.80.5 <0.81.0`.                            | Automated by package metadata and tests                       |
-| Pi TUI peer range is `>=0.79.3 <0.81.0`.                                  | Automated by package metadata and tests                       |
-| Development validation targets Pi packages `^0.80.10`.                    | Automated by package metadata and tests                       |
-| Package smoke covers minimum peers and the 0.80.10 development baseline.  | Automated by `npm run smoke:package`                          |
+| Coding-agent peer range is `>=0.85.0 <0.86.0`.                            | Automated by package metadata and tests                       |
+| Pi TUI peer range is `>=0.85.0 <0.86.0`.                                  | Automated by package metadata and tests                       |
+| Development validation targets Pi packages `^0.85.1`.                     | Automated by package metadata and tests                       |
+| Package smoke covers minimum peers and the 0.85.1 development baseline.   | Automated by `npm run smoke:package`                          |
 | Package includes `extensions`, `src`, `README.md`, `docs`, and `LICENSE`. | Automated by `npm pack --dry-run` and `npm run smoke:package` |
 | Internal docs links are relative.                                         | Automated by package smoke and docs review                    |
 
