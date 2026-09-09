@@ -8,7 +8,7 @@ test_confirm_cmd = ""   # Deterministic (e.g. single-fork) test re-run the close
 build_cmd = ""   # Optional production build check (blank → none).
 typecheck_cmd = "npm run typecheck"   # Optional type check (blank → none).
 lint_cmd = "npm run lint"   # Lint / quick-check command /kclose and /kreview run (blank → skip).
-gate_cmd = "scripts/krug-gate.sh"   # Fast per-change gate command, or blank to let /kclose compose typecheck + test + lint itself.
+gate_cmd = "./krug-gate.sh"   # Fast per-change gate command, or blank to let /kclose compose typecheck + test + lint itself.
 gate_concurrency = 0   # Legacy per-repo hint — the gate pool is now a MACHINE-GLOBAL weighted permit pool (budget = KRUG_GATE_CONCURRENCY env, default cores-2; each gate's membership weighs its `test_workers` declaration, floored at 2, and width tokens meter actual core use — ADR-0037); this key no longer sizes it.
 test_workers = 0   # How many workers ONE run of this repo's suite fans out to — a DOWNSTREAM repo's membership weight (its fair-share bid, ADR-0037) in the machine-global gate pool. 0 → undeclared: the floor weight of 2. Ignored (warn-once) in krug-flow's own checkout, whose weight tracks the enforced KRUG_TEST_WORKERS cap.
 chain_concurrency = 0   # Machine-global governed chain slots. 1 serializes /kcommit-/kclose-style chains; higher values let independent worktrees run concurrently. Overflow queues in order, and a run its own worktree already blocks yields its turn until that worktree frees.
