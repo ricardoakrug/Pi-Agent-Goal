@@ -15,16 +15,7 @@ import {
 import type { GoalSourceDoc, GoalState, GoalStateEvent } from "./types.js";
 
 export type GoalCommandKind =
-	| "show"
-	| "status"
-	| "create"
-	| "edit"
-	| "pause"
-	| "resume"
-	| "start"
-	| "clear"
-	| "complete"
-	| "import";
+	"show" | "status" | "create" | "edit" | "pause" | "resume" | "start" | "clear" | "complete" | "import";
 
 export interface ParsedGoalCommand {
 	kind: GoalCommandKind;

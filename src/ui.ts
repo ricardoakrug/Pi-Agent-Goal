@@ -38,13 +38,7 @@ export interface GoalWidgetTheme {
 }
 
 export type GoalThemeToken =
-	| "success"
-	| "warning"
-	| "accent"
-	| "muted"
-	| "dim"
-	| "customMessageText"
-	| "customMessageLabel";
+	"success" | "warning" | "accent" | "muted" | "dim" | "customMessageText" | "customMessageLabel";
 
 export interface GoalSymbols {
 	separator: string;
