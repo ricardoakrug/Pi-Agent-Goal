@@ -15,6 +15,8 @@ export interface GoalProgress {
 	current?: string;
 	blocked: string[];
 	lastSummary: string;
+	/** Set when the model cannot continue without the operator; a set value stops automatic continuation. */
+	needsUser?: string;
 }
 
 export interface GoalState {
@@ -30,6 +32,8 @@ export interface GoalState {
 	updatedAt: number;
 	completedAt?: number;
 	owner: GoalOwner;
+	/** Per-goal automatic continuation switch; the snapshot loader sets true when a stored entry has no value. */
+	autoContinue: boolean;
 }
 
 export interface GoalCreateEvent {
@@ -38,6 +42,7 @@ export interface GoalCreateEvent {
 	objective: string;
 	now: number;
 	owner?: GoalOwner;
+	autoContinue?: boolean;
 	sourceDocs?: GoalSourceDoc[];
 	constraints?: string[];
 	acceptanceCriteria?: string[];
@@ -96,6 +101,14 @@ export interface GoalProgressEvent {
 	reason?: string;
 }
 
+export interface GoalAutoEvent {
+	action: "auto";
+	goalId: string;
+	now: number;
+	enabled: boolean;
+	reason?: string;
+}
+
 export interface GoalImportDocsEvent {
 	action: "import-docs";
 	goalId: string;
@@ -115,6 +128,7 @@ export type GoalStateEvent =
 	| GoalClearEvent
 	| GoalCompleteEvent
 	| GoalProgressEvent
+	| GoalAutoEvent
 	| GoalImportDocsEvent;
 
 export type GoalStateAction = GoalStateEvent["action"] | "set";

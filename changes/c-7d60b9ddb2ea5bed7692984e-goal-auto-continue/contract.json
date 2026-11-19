@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "files": [
+    "src/commands.ts",
+    "src/runtime.ts",
+    "src/tools.ts",
+    "src/types.ts",
+    "src/ui.ts"
+  ],
+  "shape": "25c80ec425f13fa1031105030abac634105b7728511b19aee1354c0568b3efb8"
+}

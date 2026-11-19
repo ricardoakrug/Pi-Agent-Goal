@@ -1,0 +1,124 @@
+{
+  "artifact": "/Users/ricardoakrug/Coding/pi-extensions/agent-goal/.worktrees/wip-goal-auto-continue/changes/c-7d60b9ddb2ea5bed7692984e-goal-auto-continue/proposal.md",
+  "model": "jev-1.13.0",
+  "checked": 15,
+  "titles": {
+    "collected": 107,
+    "skipped": null,
+    "failed": null,
+    "keepsMisses": [],
+    "testPresent": []
+  },
+  "judgeSkipped": null,
+  "failures": 0,
+  "rows": [
+    {
+      "criterion": "An active goal the user started, after a normal end of turn and with no CLI flag, queues one follow-up continuation turn.",
+      "pattern": "queues a continuation after a normal stop without the CLI flag",
+      "authored": "test",
+      "judged": "test",
+      "confidence": 0.85
+    },
+    {
+      "criterion": "`/goal auto off` stops queueing for the goal, and `/goal auto on` restores it.",
+      "pattern": "goal auto off stops continuation and auto on restores it",
+      "authored": "test",
+      "judged": "test",
+      "confidence": 0.88
+    },
+    {
+      "criterion": "A goal created by the model does not queue until `/goal auto on`.",
+      "pattern": "does not auto-continue a model-created goal",
+      "authored": "test",
+      "judged": "test",
+      "confidence": 0.76
+    },
+    {
+      "criterion": "A goal state with no autoContinue field queues as on.",
+      "pattern": "treats a missing autoContinue field as on",
+      "authored": "test",
+      "judged": "test",
+      "confidence": 0.77
+    },
+    {
+      "criterion": "A continuation turn that makes no tool call stops the loop with reason `no-tool-call`.",
+      "pattern": "stops after a continuation turn with no tool call",
+      "authored": "test",
+      "judged": "test",
+      "confidence": 0.77
+    },
+    {
+      "criterion": "Three automatic turns in a row with no goal update stop the loop with reason `no-progress`.",
+      "pattern": "stops after three continuation turns with no goal update",
+      "authored": "test",
+      "judged": "test",
+      "confidence": 0.92
+    },
+    {
+      "criterion": "Fifty automatic turns in a row stop the loop with reason `max-turns`, and `--goal-continuation-max-turns` changes the cap.",
+      "pattern": "stops at the consecutive turn cap",
+      "authored": "test",
+      "judged": "test",
+      "confidence": 0.94
+    },
+    {
+      "criterion": "A typed message resets the consecutive-turn count.",
+      "pattern": "typed input resets the consecutive turn count",
+      "authored": "test",
+      "judged": "test",
+      "confidence": 0.83
+    },
+    {
+      "criterion": "`update_goal_progress` with `needsUser` stops the loop with reason `needs-user`.",
+      "pattern": "stops when progress reports needsUser",
+      "authored": "test",
+      "judged": "test",
+      "confidence": 0.92
+    },
+    {
+      "criterion": "After a typed message settles, the loop queues again for an active auto goal.",
+      "pattern": "resumes continuation after a typed message settles",
+      "authored": "test",
+      "judged": "test",
+      "confidence": 0.79
+    },
+    {
+      "criterion": "An aborted settle pauses the goal and queues nothing.",
+      "pattern": "an aborted settle pauses the goal",
+      "authored": "test",
+      "judged": "test",
+      "confidence": 0.79
+    },
+    {
+      "criterion": "`--goal-continuation` is accepted and prints a notice that it no longer changes behavior.",
+      "pattern": "accepts the legacy continuation flag with a notice",
+      "authored": "test",
+      "judged": "test",
+      "confidence": 0.67
+    },
+    {
+      "criterion": "The scheduler still does not queue while Pi is busy or a message is pending.",
+      "pattern": "does not queue while busy or while user messages are pending",
+      "authored": "keeps",
+      "judged": "keeps",
+      "confidence": 0.42
+    },
+    {
+      "criterion": "The scheduler still does not queue a paused, complete, or cleared goal.",
+      "pattern": "does not queue for paused, complete, or cleared goals",
+      "authored": "keeps",
+      "judged": "keeps",
+      "confidence": 0.6
+    },
+    {
+      "criterion": "The scheduler still refuses a duplicate queue.",
+      "pattern": "prevents duplicate queueing",
+      "authored": "keeps",
+      "judged": "keeps",
+      "confidence": 0.98
+    }
+  ],
+  "unbindable": [],
+  "stops": false,
+  "allowed": null
+}

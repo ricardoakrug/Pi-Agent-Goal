@@ -12,7 +12,8 @@ import {
 import type { GoalState } from "./types.js";
 
 export const GOAL_CONTINUATION_CUSTOM_TYPE = "goal-continuation";
-export const DEFAULT_GOAL_CONTINUATION_MAX_TURNS = 3;
+export const DEFAULT_GOAL_CONTINUATION_MAX_TURNS = 50;
+export const GOAL_CONTINUATION_NO_PROGRESS_LIMIT = 3;
 
 interface GoalRuntimeContext {
 	sessionManager: { getBranch(): Array<{ type: string; customType?: string; data?: unknown }> };
@@ -64,8 +65,10 @@ export type GoalContinuationStopReason =
 	| "stale-goal"
 	| "duplicate-queue"
 	| "no-progress"
+	| "no-tool-call"
 	| "max-turns"
-	| "user-interrupt";
+	| "needs-user"
+	| "aborted";
 
 export interface GoalContinuationState {
 	queuedGoalId?: string;
@@ -74,7 +77,11 @@ export interface GoalContinuationState {
 	runningGoalUpdatedAt?: number;
 	stoppedGoalId?: string;
 	stoppedReason?: GoalContinuationStopReason;
+	/** Consecutive automatic turns per goal; typed operator input resets the count. */
 	turnCounts: Map<string, number>;
+	/** Consecutive automatic turns per goal with no goal-state update. */
+	noProgressTurns: Map<string, number>;
+	runningMadeToolCall?: boolean;
 }
 
 export interface GoalContinuationDecision {

@@ -73,6 +73,11 @@ export const updateGoalProgressParams = Type.Object(
 		current: Type.Optional(Type.String({ description: "Current work item." })),
 		blocked: Type.Optional(Type.Array(Type.String(), { description: "Current blockers." })),
 		summary: Type.Optional(Type.String({ description: "Short progress summary." })),
+		needsUser: Type.Optional(
+			Type.String({
+				description: "Set only when no further work is possible without the operator; stops automatic continuation.",
+			}),
+		),
 	},
 	{ additionalProperties: false },
 );

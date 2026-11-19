@@ -185,8 +185,8 @@ export function getGoalSymbols(options: GoalSymbolOptions = {}): GoalSymbols {
 	return options.ascii || options.highContrast ? GOAL_SYMBOLS.ascii : GOAL_SYMBOLS.unicode;
 }
 
-export function renderContinuationStatus(kind: "queued" | "running"): string {
-	return kind === "queued" ? "goal: continuation queued" : "goal: continuation running";
+export function renderContinuationStatus(kind: "queued" | "running" | "stopped", reason?: string): string {
+	throw new Error("not implemented");
 }
 
 export function applyGoalUi(ctx: GoalUiContext, goal: GoalState | null): void {
