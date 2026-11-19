@@ -12,7 +12,7 @@ No test names this yet: a version-range edit has no behavior red; smoke runs pro
 
 ```krug
 id: L-9eabc519
-status: open
+status: resolved (2026-11-19, change c-7d60b9ddb2ea5bed7692984e-goal-auto-continue)
 track: C
 logged: 2026-11-19
 origin: c-7d60b9ddb2ea5bed7692984e-goal-auto-continue
