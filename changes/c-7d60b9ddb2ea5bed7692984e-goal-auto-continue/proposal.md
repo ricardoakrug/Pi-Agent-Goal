@@ -38,8 +38,8 @@ The operator sets a long goal once, and Pi works on it until it is complete, nee
 | 3 | The `blocked` progress list stays non-empty during productive work | confirmed | session `01a1ef5c`: `blocked` held 1-3 items in 20 of 26 `goal-state` entries while commits landed |
 | 4 | Goal state saved today has no `autoContinue` field | confirmed | session `01a1ef5c` `goal-state` keys: acceptanceCriteria … version, no switch |
 | 5 | Codex suppresses the next continuation after a turn with no tool call, and an interruption pauses the objective | confirmed | `research.md` claims 2 and 3 (OpenAI cookbook) |
-| 6 | The scheduler can see whether a continuation turn made a tool call | unverified | `/kplan` checks the turn and message events Pi passes to the extension |
-| 7 | A typed message during a running continuation reaches the `input` hook before `agent_start` | unverified | `/kplan` checks the event order in Pi 1.5.2 |
+| 6 | The scheduler can see whether a continuation turn made a tool call | confirmed | Pi 1.5.2 `dist/core/extensions/types.d.ts:873-880` `tool_execution_start`, nested codemode calls included |
+| 7 | A typed message during a running continuation reaches the `input` hook before `agent_start` | confirmed | Pi 1.5.2 `dist/core/agent-session.js:1736` runs input handlers in `prompt()` preflight; `:2038` stamps extension messages `source: "extension"` |
 
 ## Acceptance criteria
 
