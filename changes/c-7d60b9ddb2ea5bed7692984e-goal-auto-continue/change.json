@@ -1,9 +1,9 @@
 {
-  "version": 1,
-  "change_id": "c-7d60b9ddb2ea5bed7692984e",
-  "slug": "goal-auto-continue",
-  "created_at": "2026-11-19T10:59:06.809Z",
-  "source": {
-    "kind": "direct"
-  }
+	"version": 1,
+	"change_id": "c-7d60b9ddb2ea5bed7692984e",
+	"slug": "goal-auto-continue",
+	"created_at": "2026-11-19T10:59:06.809Z",
+	"source": {
+		"kind": "direct"
+	}
 }

@@ -69,6 +69,7 @@ function seedGoal(
 		createdAt: now,
 		updatedAt: now,
 		owner: "user",
+		autoContinue: true,
 		...overrides,
 	};
 	branch.push({ type: "custom", customType: GOAL_CUSTOM_TYPE, data: { action: "create", state } });
@@ -84,6 +85,13 @@ describe("parseGoalCommand", () => {
 		expect(parseGoalCommand("clear --yes")).toMatchObject({ kind: "clear", confirmed: true });
 		expect(parseGoalCommand("complete -y")).toMatchObject({ kind: "complete", confirmed: true });
 		expect(parseGoalCommand("start")).toMatchObject({ kind: "start", start: true });
+		expect(parseGoalCommand("auto on")).toMatchObject({ kind: "auto", enabled: true });
+		expect(parseGoalCommand("auto off")).toMatchObject({ kind: "auto", enabled: false });
+		expect(parseGoalCommand("auto")).toMatchObject({ kind: "auto", enabled: undefined });
+		expect(parseGoalCommand("auto deploy the app")).toMatchObject({
+			kind: "create",
+			objective: "auto deploy the app",
+		});
 		expect(parseGoalCommand("import docs/prd.md --start")).toMatchObject({
 			kind: "import",
 			path: "docs/prd.md",
@@ -414,6 +422,29 @@ edited objective with criteria
 
 		await handleGoalCommand(pi, "complete --yes", ctx);
 		expect(latestGoalEntry(branch).state?.status).toBe("complete");
+	});
+
+	it("toggles automatic continuation and rejects a missing goal or value", async () => {
+		const { pi, ctx, branch } = createHarness();
+		await handleGoalCommand(pi, "auto off", ctx);
+		expect(ctx.ui.notify).toHaveBeenLastCalledWith(expect.stringContaining("No goal exists"), "error");
+
+		seedGoal(branch);
+		await handleGoalCommand(pi, "auto", ctx);
+		expect(ctx.ui.notify).toHaveBeenLastCalledWith(expect.stringContaining("/goal auto on|off"), "error");
+
+		ctx.waitForIdle.mockClear();
+		await handleGoalCommand(pi, "auto off", ctx);
+		expect(latestGoalEntry(branch)).toMatchObject({ action: "auto", state: { autoContinue: false } });
+		expect(ctx.ui.notify).toHaveBeenLastCalledWith("Goal auto-continue off.", "info");
+		expect(ctx.waitForIdle).not.toHaveBeenCalled();
+		expect(pi.sendUserMessage).not.toHaveBeenCalled();
+
+		await handleGoalCommand(pi, "auto on", ctx);
+		expect(branch.at(-1)?.data).toMatchObject({ action: "auto", state: { autoContinue: true } });
+		expect(ctx.ui.notify).toHaveBeenCalledWith("Goal auto-continue on.", "info");
+		expect(ctx.ui.confirm).toHaveBeenLastCalledWith("Start working on this goal now?", "ship");
+		expect(pi.sendUserMessage).toHaveBeenCalledOnce();
 	});
 
 	it("refuses to complete paused goals", async () => {

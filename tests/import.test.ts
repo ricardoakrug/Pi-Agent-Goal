@@ -58,6 +58,7 @@ function seedGoal(
 		createdAt: now,
 		updatedAt: now,
 		owner: "user",
+		autoContinue: true,
 		...overrides,
 	};
 	branch.push({ type: "custom", customType: GOAL_CUSTOM_TYPE, data: { action: "create", state } });

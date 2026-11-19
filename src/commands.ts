@@ -2,7 +2,7 @@ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import type { GoalDraftProposal } from "./goal-prep.js";
 import { importGoalSources, parseEditableGoalDraft, renderEditableGoalDraft } from "./import.js";
 import { renderGoalAgentDraftingPrompt, renderGoalStartPrompt } from "./prompts.js";
-import { loadGoalState, saveGoalState, validateObjective } from "./state.js";
+import { GOAL_OPERATOR_EVENT, loadGoalState, saveGoalState, validateObjective } from "./state.js";
 import {
 	applyGoalUi,
 	GOAL_USAGE,
@@ -15,7 +15,17 @@ import {
 import type { GoalSourceDoc, GoalState, GoalStateEvent } from "./types.js";
 
 export type GoalCommandKind =
-	"show" | "status" | "create" | "edit" | "pause" | "resume" | "start" | "clear" | "complete" | "import" | "auto";
+	| "show"
+	| "status"
+	| "create"
+	| "edit"
+	| "pause"
+	| "resume"
+	| "start"
+	| "clear"
+	| "complete"
+	| "import"
+	| "auto";
 
 export interface ParsedGoalCommand {
 	kind: GoalCommandKind;
@@ -73,6 +83,7 @@ const CONTROL_COMMANDS = new Set([
 	"clear",
 	"complete",
 	"import",
+	"auto",
 ]);
 const RECOGNIZED_FLAGS = new Set(["--yes", "-y", "--replace", "--start"]);
 
@@ -111,6 +122,12 @@ export async function handleGoalCommand(
 		return;
 	}
 
+	if (parsed.kind === "auto") {
+		// Runs before waitForIdle, so `/goal auto off` can stop a loop that keeps Pi busy.
+		await setGoalAutoContinue(pi, ctx, loadGoalState(ctx), parsed);
+		return;
+	}
+
 	await ctx.waitForIdle();
 	const current = loadGoalState(ctx);
 
@@ -130,7 +147,10 @@ export async function handleGoalCommand(
 				return;
 			case "resume": {
 				const next = mutateExistingGoal(pi, ctx, current, "resume", "Goal resumed.");
-				if (next) await offerGoalStartHandoff(pi, ctx, next.goalId, parsed.start);
+				if (next) {
+					pi.events?.emit(GOAL_OPERATOR_EVENT, { goalId: next.goalId });
+					await offerGoalStartHandoff(pi, ctx, next.goalId, parsed.start);
+				}
 				return;
 			}
 			case "clear":
@@ -171,6 +191,10 @@ export function parseGoalCommand(args: string): ParsedGoalCommand {
 	if (first === "start") return { kind: "start", confirmed, replace, start: true };
 	if (first === "clear") return { kind: "clear", confirmed, replace, start };
 	if (first === "complete") return { kind: "complete", confirmed, replace, start };
+	if (first === "auto" && (tokens.length === 1 || tokens[1] === "on" || tokens[1] === "off")) {
+		const enabled = tokens[1] === "on" ? true : tokens[1] === "off" ? false : undefined;
+		return { kind: "auto", confirmed, replace, start, enabled };
+	}
 	if (first === "import") {
 		const pathArg = tokens
 			.slice(1)
@@ -491,6 +515,35 @@ function mutateExistingGoal(
 	updateGoalUi(ctx, next);
 	ctx.ui.notify(message, "info");
 	return next;
+}
+
+async function setGoalAutoContinue(
+	pi: ExtensionAPI,
+	ctx: GoalCommandContext,
+	current: GoalState | null,
+	parsed: ParsedGoalCommand,
+): Promise<void> {
+	const { enabled } = parsed;
+	if (!current) {
+		ctx.ui.notify(noGoalMessage("change"), "error");
+		return;
+	}
+	if (enabled === undefined) {
+		ctx.ui.notify("Usage: /goal auto on|off", "error");
+		return;
+	}
+	const next = saveGoalState(
+		pi,
+		{ action: "auto", goalId: current.goalId, now: Date.now(), enabled },
+		current,
+	);
+	updateGoalUi(ctx, next);
+	ctx.ui.notify(`Goal auto-continue ${enabled ? "on" : "off"}.`, "info");
+	if (!enabled || next?.status !== "active") return;
+	pi.events?.emit(GOAL_OPERATOR_EVENT, { goalId: current.goalId });
+	// A command fires no agent_settled, so offer one start handoff; the loop continues from that turn.
+	await ctx.waitForIdle();
+	await offerGoalStartHandoff(pi, ctx, current.goalId, parsed.start);
 }
 
 async function confirmThenMutate(

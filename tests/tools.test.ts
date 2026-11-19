@@ -81,6 +81,7 @@ describe("goal tool schemas and registration", () => {
 			"current",
 			"blocked",
 			"summary",
+			"needsUser",
 		]);
 
 		const { pi, tools } = createHarness();
@@ -198,6 +199,7 @@ describe("goal tool execution", () => {
 		const created = executeCreateGoal({ objective: "Allowed", explicit_request: true }, ctx, pi);
 		expect(created).not.toHaveProperty("isError");
 		expect(latestGoalEntry(branch).action).toBe("create");
+		expect(latestGoalEntry(branch).state).toMatchObject({ owner: "model", autoContinue: false });
 		expect(ui.setStatus).toHaveBeenCalledWith("goal", undefined);
 		expect(ui.setWidget).toHaveBeenCalledWith(
 			"goal",
@@ -426,6 +428,15 @@ describe("goal tool execution", () => {
 			sourceDocs: [expect.objectContaining({ path: "docs/a.md" })],
 			progress: { done: ["one"], current: "two", blocked: ["three"], lastSummary: "progress summary" },
 		});
+		expect(latestGoalEntry(branch).state?.progress.needsUser).toBeUndefined();
+
+		executeUpdateGoalProgress({ needsUser: "Approve the schema change." }, ctx, pi);
+		expect(latestGoalEntry(branch).state?.progress).toMatchObject({
+			done: ["one"],
+			needsUser: "Approve the schema change.",
+		});
+		executeUpdateGoalProgress({ summary: "approved" }, ctx, pi);
+		expect(latestGoalEntry(branch).state?.progress.needsUser).toBeUndefined();
 	});
 
 	it("complete_goal and update_goal_progress reject paused goals", () => {

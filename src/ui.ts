@@ -8,6 +8,7 @@ export const GOAL_USAGE = [
 	"  /goal import <path> [--yes] Import a PRD/docs file or folder",
 	"  /goal edit                 Edit the objective (interactive UI only)",
 	"  /goal pause|resume         Pause or resume the active goal",
+	"  /goal auto on|off          Turn automatic continuation on or off for the goal",
 	"  /goal clear [--yes]        Clear the current goal",
 	"  /goal complete [--yes]     Mark the current goal complete",
 	"",
@@ -186,7 +187,9 @@ export function getGoalSymbols(options: GoalSymbolOptions = {}): GoalSymbols {
 }
 
 export function renderContinuationStatus(kind: "queued" | "running" | "stopped", reason?: string): string {
-	throw new Error("not implemented");
+	if (kind === "queued") return "goal: continuation queued";
+	if (kind === "running") return "goal: continuation running";
+	return reason ? `goal: continuation stopped (${reason})` : "goal: continuation stopped";
 }
 
 export function applyGoalUi(ctx: GoalUiContext, goal: GoalState | null): void {

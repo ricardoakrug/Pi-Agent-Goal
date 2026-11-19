@@ -31,15 +31,15 @@ The operator sets a long goal once, and Pi works on it until it is complete, nee
 
 ## Claims
 
-| # | Claim | Status | Evidence |
-| --- | --- | --- | --- |
-| 1 | Pi reads extension flags only from the CLI or the registered default | confirmed | Pi 1.5.2 `dist/core/extensions/loader.js:272-278,447` |
-| 2 | Pi 1.5.2 fires `agent_settled` with an `aborted` boolean | confirmed | Pi 1.5.2 `dist/core/extensions/types.d.ts:821-825` |
-| 3 | The `blocked` progress list stays non-empty during productive work | confirmed | session `01a1ef5c`: `blocked` held 1-3 items in 20 of 26 `goal-state` entries while commits landed |
-| 4 | Goal state saved today has no `autoContinue` field | confirmed | session `01a1ef5c` `goal-state` keys: acceptanceCriteria … version, no switch |
-| 5 | Codex suppresses the next continuation after a turn with no tool call, and an interruption pauses the objective | confirmed | `research.md` claims 2 and 3 (OpenAI cookbook) |
-| 6 | The scheduler can see whether a continuation turn made a tool call | confirmed | Pi 1.5.2 `dist/core/extensions/types.d.ts:873-880` `tool_execution_start`, nested codemode calls included |
-| 7 | A typed message during a running continuation reaches the `input` hook before `agent_start` | confirmed | Pi 1.5.2 `dist/core/agent-session.js:1736` runs input handlers in `prompt()` preflight; `:2038` stamps extension messages `source: "extension"` |
+| #   | Claim                                                                                                           | Status    | Evidence                                                                                                                                        |
+| --- | --------------------------------------------------------------------------------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Pi reads extension flags only from the CLI or the registered default                                            | confirmed | Pi 1.5.2 `dist/core/extensions/loader.js:272-278,447`                                                                                           |
+| 2   | Pi 1.5.2 fires `agent_settled` with an `aborted` boolean                                                        | confirmed | Pi 1.5.2 `dist/core/extensions/types.d.ts:821-825`                                                                                              |
+| 3   | The `blocked` progress list stays non-empty during productive work                                              | confirmed | session `01a1ef5c`: `blocked` held 1-3 items in 20 of 26 `goal-state` entries while commits landed                                              |
+| 4   | Goal state saved today has no `autoContinue` field                                                              | confirmed | session `01a1ef5c` `goal-state` keys: acceptanceCriteria … version, no switch                                                                   |
+| 5   | Codex suppresses the next continuation after a turn with no tool call, and an interruption pauses the objective | confirmed | `research.md` claims 2 and 3 (OpenAI cookbook)                                                                                                  |
+| 6   | The scheduler can see whether a continuation turn made a tool call                                              | confirmed | Pi 1.5.2 `dist/core/extensions/types.d.ts:873-880` `tool_execution_start`, nested codemode calls included                                       |
+| 7   | A typed message during a running continuation reaches the `input` hook before `agent_start`                     | confirmed | Pi 1.5.2 `dist/core/agent-session.js:1736` runs input handlers in `prompt()` preflight; `:2038` stamps extension messages `source: "extension"` |
 
 ## Acceptance criteria
 
@@ -69,18 +69,18 @@ The operator sets a long goal once, and Pi works on it until it is complete, nee
 
 ## File ownership
 
-| File | Exclusive | Notes |
-| --- | --- | --- |
-| `src/runtime.ts` | yes | scheduler, stop set, abort pause, flag handling |
-| `src/types.ts` | yes | `autoContinue`, `needsUser`, new stop reasons |
-| `src/state.ts` | yes | reducer default for a missing `autoContinue`; auto events |
-| `src/commands.ts` | yes | `/goal auto on|off` |
-| `src/tools.ts` | yes | `needsUser` on `update_goal_progress`; model-created default off |
-| `src/prompts.ts` | no | continuation prompt mentions `needsUser` |
-| `src/ui.ts` | no | stop-reason status line |
-| `tests/continuation.test.ts` | yes | new and changed scheduler tests |
-| `tests/state.test.ts`, `tests/tools.test.ts`, `tests/command-parser.test.ts` | no | switch, tool field, command parse |
-| `README.md`, `AGENTS.md` | no | rewrite the opt-in continuation lines |
+| File                                                                         | Exclusive | Notes                                                            |
+| ---------------------------------------------------------------------------- | --------- | ---------------------------------------------------------------- |
+| `src/runtime.ts`                                                             | yes       | scheduler, stop set, abort pause, flag handling                  |
+| `src/types.ts`                                                               | yes       | `autoContinue`, `needsUser`, new stop reasons                    |
+| `src/state.ts`                                                               | yes       | reducer default for a missing `autoContinue`; auto events        |
+| `src/commands.ts`                                                            | yes       | `/goal auto on                                                   | off` |
+| `src/tools.ts`                                                               | yes       | `needsUser` on `update_goal_progress`; model-created default off |
+| `src/prompts.ts`                                                             | no        | continuation prompt mentions `needsUser`                         |
+| `src/ui.ts`                                                                  | no        | stop-reason status line                                          |
+| `tests/continuation.test.ts`                                                 | yes       | new and changed scheduler tests                                  |
+| `tests/state.test.ts`, `tests/tools.test.ts`, `tests/command-parser.test.ts` | no        | switch, tool field, command parse                                |
+| `README.md`, `AGENTS.md`                                                     | no        | rewrite the opt-in continuation lines                            |
 
 ## Open questions resolved
 

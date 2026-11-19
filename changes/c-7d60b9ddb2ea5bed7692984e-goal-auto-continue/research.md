@@ -40,13 +40,13 @@ How does a coding agent keep working on a long goal without a person who types "
 
 ## Claims
 
-| # | Claim | Status | Evidence |
-|---|-------|--------|----------|
-| 1 | Codex continues only when the thread is idle, no input is queued, and the goal is active and within budget | confirmed | cookbook text quoted above |
-| 2 | Codex suppresses the next continuation after a continuation turn with no tool call | confirmed | cookbook text quoted above |
-| 3 | Codex pauses the objective on an interruption | confirmed | cookbook text quoted above |
-| 4 | A no-progress continuation loop can run for hours and burn hundreds of millions of tokens | confirmed | forum report, 3,994 replies, ~896.8M tokens |
-| 5 | Pi has no persistent config for extension flags | confirmed | `loader.js:272-278,447` |
+| #   | Claim                                                                                                      | Status    | Evidence                                    |
+| --- | ---------------------------------------------------------------------------------------------------------- | --------- | ------------------------------------------- |
+| 1   | Codex continues only when the thread is idle, no input is queued, and the goal is active and within budget | confirmed | cookbook text quoted above                  |
+| 2   | Codex suppresses the next continuation after a continuation turn with no tool call                         | confirmed | cookbook text quoted above                  |
+| 3   | Codex pauses the objective on an interruption                                                              | confirmed | cookbook text quoted above                  |
+| 4   | A no-progress continuation loop can run for hours and burn hundreds of millions of tokens                  | confirmed | forum report, 3,994 replies, ~896.8M tokens |
+| 5   | Pi has no persistent config for extension flags                                                            | confirmed | `loader.js:272-278,447`                     |
 
 Verification fallback: the falsification pass ran inline against the retrieved text and the Pi dist, not through `krug evidence-run`, because the plugin files sit outside this repository and `context.files` takes repo-relative paths.
 

@@ -281,6 +281,6 @@ describe("session lifecycle integration coverage", () => {
 		const noProgress = createGoalContinuationState();
 		noProgress.queuedGoalId = "goal-1";
 		startQueuedGoalContinuation(api, noProgress, ctx, 30);
-		expect(finishRunningGoalContinuation(api, noProgress, ctx, 40)).toBe("no-progress");
+		expect(finishRunningGoalContinuation(api, noProgress, ctx, 40)).toBe("no-tool-call");
 	});
 });

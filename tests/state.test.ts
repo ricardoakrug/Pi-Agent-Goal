@@ -345,6 +345,52 @@ describe("goal state persistence helpers", () => {
 		expect(snapshot.current?.progress.done).toEqual([]);
 	});
 
+	it("reduces auto events into autoContinue and restores them on reload", () => {
+		const create = persist(createEvent(), null);
+		expect(create.state?.autoContinue).toBe(true);
+		const modelCreate = persist(
+			{
+				action: "create",
+				goalId: "goal-2",
+				objective: "Model goal",
+				now: baseTime,
+				owner: "model",
+				autoContinue: false,
+			},
+			null,
+		);
+		expect(createGoalStateSnapshot([customEntry(modelCreate.entry)]).current?.autoContinue).toBe(false);
+		const legacyModelCreate = reduceGoalState(null, {
+			action: "create",
+			goalId: "goal-3",
+			objective: "Legacy model goal",
+			now: baseTime,
+			owner: "model",
+		});
+		expect(legacyModelCreate?.autoContinue).toBe(true);
+
+		const off = persist(
+			{ action: "auto", goalId: "goal-1", now: baseTime + 1, enabled: false },
+			create.state,
+		);
+		expect(off.state).toMatchObject({ autoContinue: false, updatedAt: baseTime + 1 });
+		const stale = reduceGoalState(off.state, {
+			action: "auto",
+			goalId: "other",
+			now: baseTime + 2,
+			enabled: true,
+		});
+		expect(stale?.autoContinue).toBe(false);
+
+		const reloaded = createGoalStateSnapshot([customEntry(create.entry), customEntry(off.entry)]);
+		expect(reloaded.current?.autoContinue).toBe(false);
+		const on = persist({ action: "auto", goalId: "goal-1", now: baseTime + 3, enabled: true }, off.state);
+		expect(
+			createGoalStateSnapshot([customEntry(create.entry), customEntry(off.entry), customEntry(on.entry)])
+				.current?.autoContinue,
+		).toBe(true);
+	});
+
 	it("returns cloned current snapshots", () => {
 		const create = persist(createEvent(), null);
 		const snapshot = createGoalStateSnapshot([customEntry(create.entry)]);

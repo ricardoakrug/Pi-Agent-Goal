@@ -104,16 +104,24 @@ Canonical state is stored as Pi session custom entries of type `goal-state`. The
 
 Active goals inject a short hidden `goal-context` before agent turns. Compaction preserves objective, criteria, source doc briefs, and progress in summary details. Full imported docs are not repeatedly pasted into model context.
 
-`/goal start` and `--start` queue one explicit handoff. They do not enable background work.
+`/goal start` and `--start` queue one explicit handoff.
 
-Automatic continuation is separate and opt-in:
+Automatic continuation is a per-goal switch. A goal that you start or approve has the switch on. A goal that the model creates with `create_goal` has the switch off. A stored goal with no switch value counts as on. Use `/goal auto off` to stop the loop for the current goal, and `/goal auto on` to start it again. `/goal auto on` offers one start handoff, as `/goal resume` does.
 
-```bash
-pi -e npm:pi-agent-goal --goal-continuation
-pi -e npm:pi-agent-goal --goal-continuation --goal-continuation-max-turns 3
-```
+When the switch is on, each normal end of turn queues one follow-up continuation turn. The extension decides on `agent_settled`, after Pi finishes retries, auto-compaction retries, and queued messages. It queues only when the goal is active, Pi is idle, and no user message is pending.
 
-Continuation finalizes and considers the next turn on `agent_settled`, after Pi has finished retries, auto-compaction retries, and queued continuations. It only queues when the goal is active, Pi is idle, no pending user messages exist, and the stale-goal and max-turn guards pass.
+The loop stops for one of these reasons:
+
+- The goal is complete, paused, or cleared.
+- The model calls `update_goal_progress` with `needsUser`. The next progress update without `needsUser` clears it. A non-empty `blocked` list does not stop the loop.
+- A continuation turn makes no tool call (`no-tool-call`).
+- Three automatic turns in a row make no goal update (`no-progress`).
+- Fifty automatic turns run in a row (`max-turns`). To change the cap, use `--goal-continuation-max-turns <n>`.
+- You press Esc. The abort pauses the goal (`aborted`). Run `/goal resume` to continue.
+
+Each stop writes one `goal-continuation` entry and shows `goal: continuation stopped (<reason>)` in the status line. A stop holds until you type a message, run `/goal auto on`, or run `/goal resume`. A typed message runs first, and the loop then continues with a fresh turn count.
+
+The old `--goal-continuation` flag no longer changes behavior. Pi accepts it and shows a notice.
 
 ## Known Codex parity gaps
 
@@ -138,7 +146,7 @@ Live TUI smoke for `/compact`, `/reload`, `/resume`, `/tree`, `/fork`, and the v
 | `/goal edit` fails                       | The editor is interactive-only. Use `/goal <objective> --replace` instead.                                                                          |
 | Draft queued but no review appears       | The chat agent must call `propose_goal_draft`. A prose answer saves nothing.                                                                        |
 | `review_ui_unavailable`                  | Run the review path in the Pi TUI, or use an explicitly approved `create_goal` request.                                                             |
-| Continuation does not start              | Launch with `--goal-continuation`, keep the goal active, wait for idle, and make sure no user messages are pending.                                 |
+| Continuation does not start              | Run `/goal auto on`, keep the goal active, wait for idle, and make sure no user messages are pending. The status line names the last stop reason.   |
 | Goal looks stale after branch navigation | Run `/goal status`; state is reconstructed from the selected branch.                                                                                |
 
 ## Local verification

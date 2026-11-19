@@ -50,7 +50,7 @@ in code: one default in the reducer, one fill in the snapshot loader, one change
 
 satisfies: AC-1 · AC-4 · AC-13 · AC-14 · AC-15
 
-done: [ ]
+done: [x]
 
 ### 02 · The operator owns the switch
 
@@ -62,7 +62,7 @@ in code: one reducer case, one parser branch, one command case, one create defau
 
 satisfies: AC-2 · AC-3
 
-done: [ ]
+done: [x]
 
 ### 03 · Consecutive stop rules
 
@@ -74,7 +74,7 @@ in code: one new hook, three counters checked in finish, one reset in the input 
 
 satisfies: AC-5 · AC-6 · AC-7 · AC-8 · AC-10
 
-done: [ ]
+done: [x]
 
 ### 04 · The model can ask for the operator
 
@@ -86,7 +86,7 @@ in code: one tool field passed through, one reducer rule, one gate, two prompt l
 
 satisfies: AC-9
 
-done: [ ]
+done: [x]
 
 ### 05 · Abort pauses, and every stop is visible
 
@@ -98,7 +98,7 @@ in code: one branch on `aborted`, one shared record-and-status path for stops.
 
 satisfies: AC-11
 
-done: [ ]
+done: [x]
 
 ### 06 · Legacy flag and docs
 
@@ -110,16 +110,16 @@ in code: one notify on session start, prose edits.
 
 satisfies: AC-12
 
-done: [ ]
+done: [x]
 
 ## Risks
 
-| Risk | Sev | Mitigation |
-| --- | --- | --- |
-| A loop runs all night with no real work, as in the Codex forum report. | HIGH | The no-tool-call rule stops it after one empty turn, and the no-progress rule after three; the cap bounds the rest. |
-| An old session upgrades and a forgotten active goal starts looping. | MED | A missing switch counts as on by the operator's decision; the stop status line and `/goal auto off` make it visible and reversible. |
-| `needsUser` stays set after the operator answers and blocks the loop. | MED | Each progress event replaces the field, so the model's next update clears it. |
-| The status-line stub throws and breaks every hook until filled. | MED | Slice 01 fills `renderContinuationStatus` first. |
+| Risk                                                                   | Sev  | Mitigation                                                                                                                          |
+| ---------------------------------------------------------------------- | ---- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| A loop runs all night with no real work, as in the Codex forum report. | HIGH | The no-tool-call rule stops it after one empty turn, and the no-progress rule after three; the cap bounds the rest.                 |
+| An old session upgrades and a forgotten active goal starts looping.    | MED  | A missing switch counts as on by the operator's decision; the stop status line and `/goal auto off` make it visible and reversible. |
+| `needsUser` stays set after the operator answers and blocks the loop.  | MED  | Each progress event replaces the field, so the model's next update clears it.                                                       |
+| The status-line stub throws and breaks every hook until filled.        | MED  | Slice 01 fills `renderContinuationStatus` first.                                                                                    |
 
 ## Open questions
 
