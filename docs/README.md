@@ -14,9 +14,9 @@ Use these docs when you need more detail:
 
 - Release version: `2026.9.9`.
 - Runtime: Node.js `>=22.19.0`.
-- Pi peers: coding agent and TUI `>=0.85.0 <0.86.0`.
-- Development validation: Pi packages `^0.85.1`.
-- Package smoke: 0.85.0 minimum peers and the 0.85.1 development baseline.
+- Pi peers: coding agent and TUI `>=0.85.0 <2.0.0`.
+- Development validation: Pi packages `^1.5.2`.
+- Package smoke: 0.85.0 minimum peers and the 1.5.2 development baseline.
 - Package contents: `extensions`, `src`, `README.md`, `docs`, and `LICENSE`.
 - Docs links: relative, so they work in GitHub and npm tarballs.
 

@@ -6,9 +6,9 @@ The extension makes long-running objectives explicit, branch-aware, and safe acr
 
 Release `2026.9.9` requires Node.js `>=22.19.0`.
 
-Pi supplies the host runtime through peer dependencies. Supported ranges for `@earendil-works/pi-coding-agent` and `@earendil-works/pi-tui` are `>=0.85.0 <0.86.0`; local development validates both at `^0.85.1`.
+Pi supplies the host runtime through peer dependencies. Supported ranges for `@earendil-works/pi-coding-agent` and `@earendil-works/pi-tui` are `>=0.85.0 <2.0.0`; local development validates both at `^1.5.2`.
 
-Package smoke checks must confirm the npm tarball includes `extensions`, `src`, `README.md`, `docs`, and `LICENSE`, with relative docs links intact. Release validation loads the installed extension with the 0.85.0 minimum versions inferred from the peer ranges and with the 0.85.1 development baseline.
+Package smoke checks must confirm the npm tarball includes `extensions`, `src`, `README.md`, `docs`, and `LICENSE`, with relative docs links intact. Release validation loads the installed extension with the 0.85.0 minimum versions inferred from the peer ranges and with the 1.5.2 development baseline.
 
 ## Module map
 
@@ -129,31 +129,29 @@ Canonical state still comes from `goal-state` entries after compaction. The comp
 
 `/goal start` and `--start` queue one explicit follow-up prompt for the current active `goalId`. They do not enable recurring idle work and do not bypass paused or complete states.
 
-Automatic continuation is disabled by default. Enable it with:
+Automatic continuation is a per-goal `autoContinue` switch. It is on for a goal that the user starts or approves, off for a goal that `create_goal` makes, and on for a stored goal with no value. `/goal auto on|off` sets it.
+
+Optional consecutive-turn cap (default 50):
 
 ```bash
-pi --no-extensions -e ./extensions/index.ts --goal-continuation
-```
-
-Optional cap:
-
-```bash
-pi --no-extensions -e ./extensions/index.ts --goal-continuation --goal-continuation-max-turns 3
+pi --no-extensions -e ./extensions/index.ts --goal-continuation-max-turns 3
 ```
 
 Continuation queues only when:
 
-- the flag is enabled,
+- the goal has `autoContinue` on,
 - the current branch has an active goal,
+- the goal has no `needsUser` value,
 - Pi is idle,
 - no pending user messages exist,
 - no continuation is already queued or running,
+- no recorded stop holds for the goal,
 - the max-turn cap is not reached,
 - the goal ID still matches after re-read.
 
 Finalization and scheduling run on `agent_settled`, not `agent_end`. This waits until Pi has resolved retries, auto-compaction retries, and queued continuations before the idle and pending-message guards run.
 
-It records `goal-continuation` custom entries and stops on stale goal, pause, clear, complete, replacement, user interrupt, no progress, duplicate queue, pending messages, busy state, disabled flag, or max-turn cap.
+It records `goal-continuation` custom entries and stops on stale goal, pause, clear, complete, replacement, `needsUser`, a turn with no tool call, 3 turns in a row with no goal update, abort, duplicate queue, pending messages, busy state, a switch that is off, or the max-turn cap. A stop holds until typed input, `/goal auto on`, or `/goal resume`.
 
 ## UI behavior
 
@@ -185,14 +183,14 @@ No legacy footer status is rendered.
 
 ## Codex comparison
 
-| Area         | Pi Agent Goal behavior                                                                                             |
-| ------------ | ------------------------------------------------------------------------------------------------------------------ |
-| Persistence  | Pi custom session entries named `goal-state`, reconstructed from the current branch.                               |
-| Commands     | Main goal lifecycle plus explicit `/goal start`, non-interactive `--start`, confirmations, and clean flag parsing. |
-| Model tools  | Narrow tools only. No general objective rewrite tool.                                                              |
-| Compaction   | `session_before_compact` preserves active-goal summary/details while canonical state stays in custom entries.      |
-| Continuation | Opt-in, capped by max turns, and guarded by idle, pending-message, stale-goal, and progress checks.                |
-| UI           | Compact active-goal widget, `/goal status`, and tool renderers.                                                    |
+| Area         | Pi Agent Goal behavior                                                                                                              |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Persistence  | Pi custom session entries named `goal-state`, reconstructed from the current branch.                                                |
+| Commands     | Main goal lifecycle plus explicit `/goal start`, non-interactive `--start`, confirmations, and clean flag parsing.                  |
+| Model tools  | Narrow tools only. No general objective rewrite tool.                                                                               |
+| Compaction   | `session_before_compact` preserves active-goal summary/details while canonical state stays in custom entries.                       |
+| Continuation | Per-goal `autoContinue` switch, capped by consecutive turns, and guarded by idle, pending-message, stale-goal, and progress checks. |
+| UI           | Compact active-goal widget, `/goal status`, and tool renderers.                                                                     |
 
 Intentional gaps: no Codex app-server RPC compatibility, no SQLite table, no exact token/time accounting, and no exact Codex menu UI.
 
@@ -214,7 +212,7 @@ Live TUI smoke is still manual and release-blocking for `/compact`, `/reload`, `
 | Draft queued but no review appears     | The agent must call `propose_goal_draft`; a prose answer saves nothing.                                                                         |
 | `review_ui_unavailable`                | Use the Pi TUI review path or an explicitly approved `create_goal` request.                                                                     |
 | `/goal start` does not queue           | Confirm the goal exists, is active, and follow-up messaging is available.                                                                       |
-| Continuation does not queue            | Enable `--goal-continuation`, keep the goal active, wait for idle, and ensure no pending messages exist.                                        |
+| Continuation does not queue            | Run `/goal auto on`, keep the goal active, wait for idle, and ensure no pending messages exist.                                                 |
 | Goal appears branch-stale              | Run `/goal status`; branch `goal-state` entries are the source of truth.                                                                        |
 
 ## Future work

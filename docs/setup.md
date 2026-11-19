@@ -7,8 +7,8 @@ Use this guide to install `pi-agent-goal` or load a local checkout while develop
 - macOS or Linux.
 - Node.js `>=22.19.0`.
 - `pi-agent-goal` release `2026.9.9`.
-- `@earendil-works/pi-coding-agent` `>=0.85.0 <0.86.0`.
-- `@earendil-works/pi-tui` `>=0.85.0 <0.86.0`.
+- `@earendil-works/pi-coding-agent` `>=0.85.0 <2.0.0`.
+- `@earendil-works/pi-tui` `>=0.85.0 <2.0.0`.
 
 The coding-agent floor is required for the `agent_settled` lifecycle event. The published package uses peer dependencies so the extension shares the host Pi runtime instead of bundling another copy.
 
@@ -144,7 +144,7 @@ npm pack --dry-run
 npm run smoke:package
 ```
 
-The package smoke runs two pairings by default: the minimum versions inferred from the peer ranges (Pi and Pi TUI 0.85.0), then the development baseline (Pi and Pi TUI 0.85.1). Set `PI_GOAL_PACKAGE_SMOKE_PI_VERSION` and `PI_GOAL_PACKAGE_SMOKE_PI_TUI_VERSION` to run one custom pairing instead. If only one override is set, the other package uses the development baseline.
+The package smoke runs two pairings by default: the minimum versions inferred from the peer ranges (Pi and Pi TUI 0.85.0), then the development baseline (Pi and Pi TUI 1.5.2). Set `PI_GOAL_PACKAGE_SMOKE_PI_VERSION` and `PI_GOAL_PACKAGE_SMOKE_PI_TUI_VERSION` to run one custom pairing instead. If only one override is set, the other package uses the development baseline.
 
 ## Local verification
 

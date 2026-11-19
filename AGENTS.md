@@ -24,16 +24,18 @@
 - Core: `npm run typecheck`, `npm run lint`, `npm run format`, `npm test`.
 - Extra/release: `npm run test:coverage`, `npm pack --dry-run`, `npm run smoke:pi`, `npm run smoke:package`.
 - Manual Pi smoke: `pi --no-extensions -e ./extensions/index.ts`.
-- Continuation smoke: add `--goal-continuation --goal-continuation-max-turns 3`.
+- Continuation smoke: `npm run smoke:pi:goal-continuation` (the legacy `--goal-continuation` flag must load with a notice only).
 
 ## Behavior to preserve
 
 - Plain non-interactive `/goal <objective> --start` queues draft/review; import with `--yes --start` and resume with `--start` are approved start paths.
 - `--start` queues one handoff only.
-- Continuation is opt-in via `--goal-continuation`; do not make it default automatic behavior.
+- Continuation is a per-goal `autoContinue` switch: on for a goal the user starts or approves, off for a model-created goal, and on when a stored goal has no value. `/goal auto on|off` sets it.
+- The loop stops on complete, pause, clear, `needsUser`, a turn with no tool call, 3 turns in a row with no goal update, and 50 turns in a row (`--goal-continuation-max-turns`). An abort pauses the goal. A non-empty `blocked` list does not stop it.
+- A stop holds until typed input, `/goal auto on`, or `/goal resume`.
 - Imports stay read-only and path-safe.
 - Keep manual TUI smoke as a release gate for command/UI changes.
 
 ## Avoid obsolete claims
 
-- No SQLite, Codex RPC, `getSystemPromptOptions`, default auto-continuation, repeated full-doc injection, or automated TUI lifecycle assumptions.
+- No SQLite, Codex RPC, `getSystemPromptOptions`, opt-in `--goal-continuation` gating, a lifetime turn cap, repeated full-doc injection, or automated TUI lifecycle assumptions.

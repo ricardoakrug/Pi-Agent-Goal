@@ -1,0 +1,2 @@
+# krug contract-check compares contract.json byte for byte with its contract commit.
+changes/*/contract.json

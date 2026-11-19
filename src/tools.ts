@@ -73,6 +73,12 @@ export const updateGoalProgressParams = Type.Object(
 		current: Type.Optional(Type.String({ description: "Current work item." })),
 		blocked: Type.Optional(Type.Array(Type.String(), { description: "Current blockers." })),
 		summary: Type.Optional(Type.String({ description: "Short progress summary." })),
+		needsUser: Type.Optional(
+			Type.String({
+				description:
+					"Set only when no further work is possible without the operator; stops automatic continuation.",
+			}),
+		),
 	},
 	{ additionalProperties: false },
 );
@@ -260,6 +266,7 @@ export function executeCreateGoal(
 			objective: params.objective,
 			now: Date.now(),
 			owner: "model",
+			autoContinue: false,
 			sourceDocs: sourceDocsFromPaths(params.source_paths),
 			acceptanceCriteria: params.acceptance_criteria,
 			reason: "Created by create_goal after explicit authorization.",
@@ -400,6 +407,7 @@ export function executeUpdateGoalProgress(
 		current: params.current,
 		blocked: params.blocked,
 		lastSummary: params.summary,
+		needsUser: params.needsUser,
 	};
 	const next = saveGoalState(
 		pi,

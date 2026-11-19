@@ -10,6 +10,8 @@ import type {
 
 export const GOAL_CUSTOM_TYPE = "goal-state";
 export const MAX_OBJECTIVE_LENGTH = 4000;
+/** Pi event-bus channel for operator commands that clear a recorded continuation stop. */
+export const GOAL_OPERATOR_EVENT = "pi-agent-goal:operator";
 
 interface GoalSessionEntry {
 	type: string;
@@ -59,6 +61,7 @@ export function createGoalState(event: Extract<GoalStateEvent, { action: "create
 		createdAt: event.now,
 		updatedAt: event.now,
 		owner: event.owner ?? "user",
+		autoContinue: event.autoContinue ?? true,
 	};
 }
 
@@ -101,6 +104,10 @@ export function reduceGoalState(current: GoalState | null, event: GoalStateEvent
 				progress: normalizeProgress(event.progress, current.progress),
 				updatedAt: event.now,
 			};
+		}
+		case "auto": {
+			if (!isCurrentGoal(current, event.goalId)) return current;
+			return { ...current, autoContinue: event.enabled, updatedAt: event.now };
 		}
 		case "import-docs": {
 			if (!isCurrentGoal(current, event.goalId) || current.status !== "active") return current;
@@ -182,6 +189,8 @@ function normalizeProgress(progress: Partial<GoalProgress> = {}, base?: GoalProg
 		current: progress.current ?? base?.current,
 		blocked: [...(progress.blocked ?? base?.blocked ?? [])],
 		lastSummary: progress.lastSummary ?? base?.lastSummary ?? "",
+		// needsUser never inherits from base: each progress event replaces it, so an update without it clears it.
+		...(progress.needsUser?.trim() ? { needsUser: progress.needsUser } : {}),
 	};
 }
 
@@ -227,6 +236,7 @@ function parseGoalStateEvent(data: unknown): GoalStateEvent | undefined {
 			objective: data.objective,
 			now: data.now,
 			...(owner ? { owner } : {}),
+			...(typeof data.autoContinue === "boolean" ? { autoContinue: data.autoContinue } : {}),
 			...(sourceDocs ? { sourceDocs } : {}),
 			...(constraints ? { constraints } : {}),
 			...(acceptanceCriteria ? { acceptanceCriteria } : {}),
@@ -247,6 +257,17 @@ function parseGoalStateEvent(data: unknown): GoalStateEvent | undefined {
 	}
 	if (data.action === "complete") {
 		return { action: "complete", goalId: data.goalId, now: data.now, ...(reason ? { reason } : {}) };
+	}
+
+	if (data.action === "auto") {
+		if (typeof data.enabled !== "boolean") return undefined;
+		return {
+			action: "auto",
+			goalId: data.goalId,
+			now: data.now,
+			enabled: data.enabled,
+			...(reason ? { reason } : {}),
+		};
 	}
 
 	if (data.action === "edit") {
@@ -306,6 +327,7 @@ function isGoalStateAction(value: unknown): value is GoalStateEntry["action"] {
 		value === "complete" ||
 		value === "progress" ||
 		value === "import-docs" ||
+		value === "auto" ||
 		value === "set"
 	);
 }
@@ -336,11 +358,13 @@ function readOptionalProgress(
 	if (value.current !== undefined && typeof value.current !== "string") return null;
 	if (value.blocked !== undefined && !isStringArray(value.blocked)) return null;
 	if (value.lastSummary !== undefined && typeof value.lastSummary !== "string") return null;
+	if (value.needsUser !== undefined && typeof value.needsUser !== "string") return null;
 	return {
 		...(value.done ? { done: [...value.done] } : {}),
 		...(typeof value.current === "string" ? { current: value.current } : {}),
 		...(value.blocked ? { blocked: [...value.blocked] } : {}),
 		...(typeof value.lastSummary === "string" ? { lastSummary: value.lastSummary } : {}),
+		...(typeof value.needsUser === "string" ? { needsUser: value.needsUser } : {}),
 	};
 }
 
@@ -383,7 +407,8 @@ function isGoalState(value: unknown): value is GoalState {
 		typeof value.createdAt === "number" &&
 		typeof value.updatedAt === "number" &&
 		(value.completedAt === undefined || typeof value.completedAt === "number") &&
-		(value.owner === "user" || value.owner === "model")
+		(value.owner === "user" || value.owner === "model") &&
+		(value.autoContinue === undefined || typeof value.autoContinue === "boolean")
 	);
 }
 
@@ -393,7 +418,8 @@ function isGoalProgress(value: unknown): value is GoalProgress {
 		isStringArray(value.done) &&
 		(value.current === undefined || typeof value.current === "string") &&
 		isStringArray(value.blocked) &&
-		typeof value.lastSummary === "string"
+		typeof value.lastSummary === "string" &&
+		(value.needsUser === undefined || typeof value.needsUser === "string")
 	);
 }
 
@@ -410,6 +436,7 @@ function cloneGoalState(state: GoalState | null): GoalState | null {
 				constraints: [...state.constraints],
 				acceptanceCriteria: [...state.acceptanceCriteria],
 				progress: normalizeProgress(state.progress),
+				autoContinue: state.autoContinue !== false,
 			};
 }
 

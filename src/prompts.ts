@@ -113,6 +113,8 @@ export function renderContinuationPrompt(goal: GoalState): string {
 		"",
 		"Use tools as needed. If all required work is complete, call complete_goal with evidence.",
 		"Do not mark the goal complete unless current evidence proves every requirement is satisfied.",
+		"Set needsUser on update_goal_progress only when no further work is possible without the operator; it stops automatic continuation.",
+		"Keep blocked for informational blockers that do not stop the work.",
 	]
 		.filter((line): line is string => line !== undefined)
 		.join("\n");

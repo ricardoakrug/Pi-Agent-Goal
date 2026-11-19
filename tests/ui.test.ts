@@ -41,6 +41,7 @@ function goal(overrides: Partial<GoalState> = {}): GoalState {
 		createdAt: 1,
 		updatedAt: 2,
 		owner: "user",
+		autoContinue: true,
 		...overrides,
 	};
 }
