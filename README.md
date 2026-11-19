@@ -8,7 +8,7 @@ Repository: [`ricardoakrug/Pi-Agent-Goal`](https://github.com/ricardoakrug/Pi-Ag
 
 Release `2026.9.9` requires Node.js `>=22.19.0`.
 
-The package supports `@earendil-works/pi-coding-agent` and `@earendil-works/pi-tui` `>=0.85.0 <0.86.0`. Development uses both packages at `^0.85.1`. Release validation runs package smoke checks against the 0.85.0 minimum peer versions and the 0.85.1 development baseline. The coding-agent floor keeps the extension on the current patched Pi SDK line and includes the `agent_settled` lifecycle used by continuation scheduling.
+The package supports `@earendil-works/pi-coding-agent` and `@earendil-works/pi-tui` `>=0.85.0 <2.0.0`. Development uses both packages at `^1.5.2`. Release validation runs package smoke checks against the 0.85.0 minimum peer versions and the 1.5.2 development baseline. The coding-agent floor keeps the extension on the current patched Pi SDK line and includes the `agent_settled` lifecycle used by continuation scheduling.
 
 Published package contents must include `extensions`, `src`, `README.md`, `docs`, and `LICENSE`. Keep docs links relative so they work from both GitHub and npm tarballs.
 

@@ -20,6 +20,7 @@ source: auto
 why: package.json peerDependencies pin @earendil-works/pi-coding-agent and pi-tui to >=0.85.0 <0.86.0, but the operator runs Pi 1.5.2; widen the range and the dev dependencies so the declared support matches the runtime.
 context: package.json, tests/smoke-pi.mjs, tests/package-smoke.mjs
 no_proof: a version-range edit has no behavior red; smoke runs prove it
+fixed: 2026-11-19 · Resolves trailer
 mint_route: stamp=C inferred=B conf=0.00
 ```
 

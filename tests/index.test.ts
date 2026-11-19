@@ -53,12 +53,12 @@ describe("goalExtension", () => {
 		expect(packageJson.pi.extensions).toEqual(["./extensions/index.ts"]);
 		expect(packageJson.files).toEqual(expect.arrayContaining(["extensions", "src", "docs", "README.md"]));
 		expect(packageJson.devDependencies).toMatchObject({
-			"@earendil-works/pi-coding-agent": "^0.85.1",
-			"@earendil-works/pi-tui": "^0.85.1",
+			"@earendil-works/pi-coding-agent": "^1.5.2",
+			"@earendil-works/pi-tui": "^1.5.2",
 		});
 		expect(packageJson.peerDependencies).toMatchObject({
-			"@earendil-works/pi-coding-agent": ">=0.85.0 <0.86.0",
-			"@earendil-works/pi-tui": ">=0.85.0 <0.86.0",
+			"@earendil-works/pi-coding-agent": ">=0.85.0 <2.0.0",
+			"@earendil-works/pi-tui": ">=0.85.0 <2.0.0",
 			typebox: "*",
 		});
 		expect(packageJson.scripts).toMatchObject({
