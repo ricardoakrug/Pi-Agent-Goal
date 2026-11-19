@@ -278,9 +278,9 @@ describe("session lifecycle integration coverage", () => {
 
 		const freshBranch = [customEntry(create.entry)];
 		ctx.sessionManager.getBranch.mockReturnValue(freshBranch);
-		const noProgress = createGoalContinuationState();
-		noProgress.queuedGoalId = "goal-1";
-		startQueuedGoalContinuation(api, noProgress, ctx, 30);
-		expect(finishRunningGoalContinuation(api, noProgress, ctx, 40)).toBe("no-tool-call");
+		const noToolCall = createGoalContinuationState();
+		noToolCall.queuedGoalId = "goal-1";
+		startQueuedGoalContinuation(api, noToolCall, ctx, 30);
+		expect(finishRunningGoalContinuation(api, noToolCall, ctx, 40)).toBe("no-tool-call");
 	});
 });

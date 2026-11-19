@@ -113,17 +113,17 @@ Status key:
 
 ## Continuation and Codex parity
 
-| Criterion                                                                                                                                                                | Status        |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
-| Explicit start handoff remains separate from automatic idle continuation.                                                                                                | Source review |
-| `/goal start` and `--start` do not enable background work.                                                                                                               | Source review |
-| Continuation finalizes and schedules on `agent_settled`, not `agent_end`, after retries and queued continuations settle.                                                 | Automated     |
-| Runtime continuation only runs when the goal is active, Pi is idle, and no pending user messages exist.                                                                  | Automated     |
-| Continuation re-checks `goalId` before queuing and before starting work.                                                                                                 | Automated     |
-| Continuation stops on no progress, completion, pause, clear, user interrupt, replacement, duplicate queue, pending messages, busy state, disabled flag, or max-turn cap. | Automated     |
-| Exact Codex token/time budget accounting.                                                                                                                                | Future work   |
-| Codex SQLite `thread_goals` table and app-server RPC compatibility.                                                                                                      | Future work   |
-| Exact Codex goal menu UI.                                                                                                                                                | Future work   |
+| Criterion                                                                                                                                                                                                         | Status        |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| Explicit start handoff remains separate from automatic idle continuation.                                                                                                                                         | Source review |
+| `/goal start` and `--start` do not enable background work.                                                                                                                                                        | Source review |
+| Continuation finalizes and schedules on `agent_settled`, not `agent_end`, after retries and queued continuations settle.                                                                                          | Automated     |
+| Runtime continuation only runs when the goal is active, Pi is idle, and no pending user messages exist.                                                                                                           | Automated     |
+| Continuation re-checks `goalId` before queuing and before starting work.                                                                                                                                          | Automated     |
+| Continuation stops on completion, pause, clear, replacement, `needsUser`, no tool call, 3 turns with no goal update, abort, duplicate queue, pending messages, busy state, a switch that is off, or max-turn cap. | Automated     |
+| Exact Codex token/time budget accounting.                                                                                                                                                                         | Future work   |
+| Codex SQLite `thread_goals` table and app-server RPC compatibility.                                                                                                                                               | Future work   |
+| Exact Codex goal menu UI.                                                                                                                                                                                         | Future work   |
 
 ## Validation commands
 
@@ -181,19 +181,19 @@ Before release, run these checks in a real TUI session and record command sequen
 11. Trigger `/compact`; confirm `/goal status` still shows objective, criteria, source brief, and progress. Then send a normal prompt and verify hidden goal context is regenerated for the active goal.
 12. Run `/reload` or restart/resume the session. Confirm the active-goal widget and `/goal status` reconstruct from current branch custom entries.
 13. Use `/fork` or `/tree` to navigate between branches with different goal mutations. Confirm each branch shows its own goal state and stale context from the other branch is absent.
-14. Start Pi with continuation enabled:
+14. Start Pi with a low consecutive-turn cap:
 
     ```bash
-    pi --no-extensions -e ./extensions/index.ts --goal-continuation --goal-continuation-max-turns 3
+    pi --no-extensions -e ./extensions/index.ts --goal-continuation-max-turns 3
     ```
 
 15. Update progress through `update_goal_progress`, then let idle continuation queue. Confirm it stops after no progress or the max-turn cap and does not duplicate the queue.
-16. Confirm automatic continuation is distinct from `/goal start` and `--start`; it should queue only while Pi is idle and the continuation flag is enabled.
+16. Confirm automatic continuation is distinct from `/goal start` and `--start`. It must queue only while Pi is idle and the goal has `/goal auto on`.
 17. Run quick non-interactive load checks:
 
     ```bash
     pi --no-session --no-extensions -e ./extensions/index.ts -p /goal
-    pi --no-session --no-extensions -e ./extensions/index.ts --goal-continuation -p /goal
+    pi --no-session --no-extensions -e ./extensions/index.ts --goal-continuation -p /goal  # legacy flag: loads with a notice only
     ```
 
 18. Run package and targeted coverage checks:

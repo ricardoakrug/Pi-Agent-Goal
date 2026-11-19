@@ -370,10 +370,7 @@ export function stopGoalContinuation(
 	now = Date.now(),
 ): void {
 	const goalId = state.runningGoalId ?? state.queuedGoalId ?? state.stoppedGoalId;
-	state.queuedGoalId = undefined;
-	state.runningGoalId = undefined;
-	state.runningStartedAt = undefined;
-	state.runningGoalUpdatedAt = undefined;
+	clearInFlightContinuation(state);
 	if (!goalId) return;
 	state.stoppedGoalId = goalId;
 	state.stoppedReason = reason;
@@ -395,14 +392,18 @@ function pauseAbortedGoal(
 	const goal = loadGoalState(ctx);
 	if (!isActiveGoal(goal)) return false;
 	const paused = saveGoalState(api, { action: "pause", goalId: goal.goalId, now, reason: "aborted" }, goal);
+	clearInFlightContinuation(state);
+	recordContinuationStop(api, state, ctx, goal.goalId, "aborted", now);
+	applyGoalUi(ctx, paused);
+	return true;
+}
+
+function clearInFlightContinuation(state: GoalContinuationState): void {
 	state.queuedGoalId = undefined;
 	state.runningGoalId = undefined;
 	state.runningStartedAt = undefined;
 	state.runningGoalUpdatedAt = undefined;
 	state.runningMadeToolCall = undefined;
-	recordContinuationStop(api, state, ctx, goal.goalId, "aborted", now);
-	applyGoalUi(ctx, paused);
-	return true;
 }
 
 function recordContinuationStop(

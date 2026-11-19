@@ -196,28 +196,14 @@ describe("goal continuation scheduler", () => {
 	});
 
 	it("queues a continuation after a normal stop without the CLI flag", async () => {
-		const handlers = new Map<string, (event: unknown, ctx?: unknown) => Promise<unknown>>();
-		const pi = {
-			registerFlag: vi.fn(),
-			on: vi.fn((event: string, handler) => handlers.set(event, handler)),
-			appendEntry: vi.fn(),
-			sendUserMessage: vi.fn(),
-			getFlag: vi.fn(() => undefined),
-		} as unknown as ExtensionAPI;
+		const handlers = registerHarness();
 		const created = createGoal();
-		const ctx = {
-			sessionManager: { getBranch: vi.fn(() => [customEntry(created.entry)]) },
-			isIdle: vi.fn(() => true),
-			hasPendingMessages: vi.fn(() => false),
-			ui: { setStatus: vi.fn() },
-		};
+		const ctx = hookContext([customEntry(created.entry)]);
 
-		registerGoalRuntime(pi);
-		await handlers.get("agent_settled")?.({ type: "agent_settled", aborted: false }, ctx);
+		await handlers.settle(ctx, { type: "agent_settled", aborted: false });
 
-		const sendUserMessage = (pi as unknown as { sendUserMessage: ReturnType<typeof vi.fn> }).sendUserMessage;
-		expect(sendUserMessage).toHaveBeenCalledOnce();
-		expect(sendUserMessage).toHaveBeenCalledWith(
+		expect(handlers.pi.sendUserMessage).toHaveBeenCalledOnce();
+		expect(handlers.pi.sendUserMessage).toHaveBeenCalledWith(
 			expect.stringContaining("Continue working toward the active goal."),
 			{ deliverAs: "followUp" },
 		);
